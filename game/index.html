@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>THE CLOCKWORK GREENHOUSE — a spot-the-difference game</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='80' font-size='80'%3E%F0%9F%8C%BF%3C/text%3E%3C/svg%3E">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: Georgia, 'Times New Roman', serif;
+    background: radial-gradient(1200px 700px at 50% -10%, #2e5d43 0%, #1c3d2c 55%, #122a1e 100%);
+    color: #f4ecd8;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  #wrap { max-width: 1272px; margin: 0 auto; padding: 10px 12px 8px; }
+  header { display: flex; align-items: baseline; gap: 16px; }
+  h1 {
+    font-size: 27px; letter-spacing: 1.5px; color: #ffe9a8;
+    text-shadow: 0 2px 0 rgba(0,0,0,0.35); white-space: nowrap;
+  }
+  h1 .leafmark { color: #7ed491; }
+  #houseLabel { font-size: 18px; font-style: italic; color: #cfe6c8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #houseLabel b { color: #ffffff; font-style: normal; }
+  #seasonLabel { margin-left: auto; font-size: 14px; color: #a9c9a4; white-space: nowrap; }
+
+  #hud { display: flex; align-items: stretch; gap: 9px; margin: 9px 0 10px; }
+  .pill {
+    background: linear-gradient(180deg, #fdf6df, #f0e2ba);
+    color: #3c3220; border-radius: 12px; padding: 5px 14px 6px;
+    box-shadow: 0 3px 0 rgba(0,0,0,0.3), inset 0 1px 0 #ffffff;
+    text-align: center; min-width: 92px;
+  }
+  .pill .cap { display: block; font-size: 10.5px; letter-spacing: 1.6px; text-transform: uppercase; color: #8a744a; font-family: Verdana, sans-serif; font-weight: bold; }
+  .pill .val { display: block; font-size: 23px; font-weight: bold; line-height: 1.12; }
+  #remainingPill { background: linear-gradient(180deg, #ffdf8e, #f5b93f); min-width: 150px; }
+  #remainingPill .val { font-size: 27px; color: #5c3a08; }
+  #remainingPill .cap { color: #8a5f14; }
+  #comboPill .val { color: #c73e54; }
+  .spacer { flex: 1; }
+  button {
+    font-family: Georgia, serif; font-size: 15.5px; font-weight: bold;
+    color: #fdf6df; background: linear-gradient(180deg, #4c8a5e, #35684a);
+    border: 2px solid #7ed491; border-radius: 12px; padding: 6px 15px;
+    cursor: pointer; box-shadow: 0 3px 0 rgba(0,0,0,0.35);
+  }
+  button:hover { filter: brightness(1.12); }
+  button:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0,0,0,0.35); }
+  button:disabled { opacity: 0.45; cursor: default; transform: none; }
+  button.amber { background: linear-gradient(180deg, #e8a13c, #c97e1e); border-color: #ffd678; }
+  button.ghost { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.4); }
+
+  #stage { position: relative; }
+  #panels { display: flex; gap: 12px; }
+  .panelBox { flex: 1; }
+  .panelBox canvas {
+    display: block; width: 100%; aspect-ratio: 6 / 5; border-radius: 14px;
+    box-shadow: 0 10px 26px rgba(0,0,0,0.45), 0 0 0 3px rgba(255,233,168,0.25);
+    cursor: crosshair; background: #bfe3d8;
+  }
+  .panelBox.shake canvas { animation: shake 0.4s ease; }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-7px); }
+    45% { transform: translateX(6px); }
+    70% { transform: translateX(-4px); }
+  }
+  .panelTag {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding: 5px 4px 0; font-size: 14.5px; color: #cfe6c8;
+  }
+  .panelTag b { color: #ffe9a8; letter-spacing: 1px; }
+
+  #foot { display: flex; align-items: center; gap: 14px; margin-top: 7px; }
+  #dots { display: flex; gap: 5px; }
+  .dot { width: 15px; height: 15px; border-radius: 50%; border: 2px solid rgba(255,233,168,0.55); background: rgba(255,255,255,0.1); }
+  .dot.on { background: #57c46a; border-color: #b9f0c2; }
+  #message { font-size: 16.5px; font-style: italic; color: #e8f2d8; min-height: 21px; }
+  #keysHint { margin-left: auto; font-size: 12.5px; color: #93b58f; font-family: Verdana, sans-serif; white-space: nowrap; }
+
+  #overlay {
+    position: absolute; inset: 0; display: none; align-items: center; justify-content: center;
+    background: rgba(10, 26, 18, 0.66); border-radius: 14px; z-index: 5; padding: 18px;
+  }
+  #overlay.show { display: flex; }
+  #overlayCard {
+    background: linear-gradient(180deg, #fdf8e7, #f3e6c2); color: #3c3220;
+    border-radius: 18px; border: 3px solid #c9a44e; max-width: 880px; width: 100%;
+    max-height: 100%; overflow: auto; padding: 12px 24px;
+    box-shadow: 0 18px 44px rgba(0,0,0,0.55);
+  }
+  #overlayCard h2 { font-size: 26px; color: #2e5d43; margin-bottom: 4px; }
+  #overlayCard p { font-size: 15.5px; line-height: 1.4; margin: 5px 0; }
+  #overlayCard .stars { font-size: 44px; letter-spacing: 8px; color: #e8a13c; text-shadow: 0 2px 0 rgba(0,0,0,0.15); }
+  #overlayCard .row { display: flex; gap: 10px; margin-top: 11px; flex-wrap: wrap; }
+  #overlayCard button { color: #ffffff; }
+  #mapGrid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; margin-top: 8px; }
+  #overlayCard .houseCard {
+    border: 2px solid #c9b98a; border-radius: 10px; padding: 4px 7px 3px;
+    background: #fffdf4; cursor: pointer; text-align: left; color: #3c3220;
+    font-family: Georgia, serif; box-shadow: 0 2px 0 rgba(0,0,0,0.12);
+  }
+  #overlayCard .houseCard:hover { border-color: #4c8a5e; filter: none; }
+  .houseCard .num { font-size: 10px; letter-spacing: 1.1px; color: #8a744a; font-family: Verdana, sans-serif; font-weight: bold; }
+  .houseCard .nm { display: block; font-size: 12.5px; font-weight: bold; line-height: 1.12; min-height: 24px; color: #3c3220; }
+  .houseCard .st { font-size: 12px; color: #e8a13c; letter-spacing: 2px; line-height: 1.1; }
+  .houseCard.locked { opacity: 0.48; cursor: default; background: #eee5cb; }
+  .houseCard.current { border-color: #e8a13c; background: #fff3d0; }
+  .kinds { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 2px; }
+  .kinds span {
+    background: #e4efdb; border: 1px solid #9db98f; color: #2e5d43;
+    border-radius: 999px; padding: 2px 11px; font-size: 13.5px;
+  }
+  @media (max-width: 900px) {
+    h1 { font-size: 19px; }
+    #seasonLabel, #keysHint { display: none; }
+    .pill { min-width: 70px; padding: 4px 8px; }
+    .pill .val { font-size: 18px; }
+    #remainingPill { min-width: 108px; }
+    button { font-size: 13px; padding: 5px 9px; }
+    #mapGrid { grid-template-columns: repeat(3, 1fr); }
+  }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <header>
+    <h1><span class="leafmark">&#10087;</span> THE CLOCKWORK GREENHOUSE</h1>
+    <div id="houseLabel"></div>
+    <div id="seasonLabel"></div>
+  </header>
+
+  <div id="hud">
+    <div class="pill" id="remainingPill"><span class="cap">Still to find</span><span class="val" id="remainingVal">15</span></div>
+    <div class="pill"><span class="cap">Found</span><span class="val" id="foundVal">0 / 15</span></div>
+    <div class="pill"><span class="cap">Time</span><span class="val" id="timerVal">0:00</span></div>
+    <div class="pill"><span class="cap">Score</span><span class="val" id="scoreVal">0</span></div>
+    <div class="pill" id="comboPill"><span class="cap">Combo</span><span class="val" id="comboVal">&times;1</span></div>
+    <div class="spacer"></div>
+    <button id="btnHint" class="amber" title="Hint (H)">&#128161; Hint &times;3</button>
+    <button id="btnMap" title="Glasshouse map (M)">&#127968; Houses</button>
+    <button id="btnPause" class="ghost" title="Pause (P)">&#10073;&#10073;</button>
+    <button id="btnRestart" class="ghost" title="Restart house (R)">&#8635;</button>
+    <button id="btnSound" class="ghost" title="Sound on/off">&#128266;</button>
+    <button id="btnHelp" class="ghost" title="How to play (?)">?</button>
+  </div>
+
+  <div id="stage">
+    <div id="panels">
+      <div class="panelBox" id="boxLeft">
+        <canvas id="cvLeft" width="900" height="750"></canvas>
+        <div class="panelTag"><b>FIRST ROUND</b><span>the gardener's morning</span></div>
+      </div>
+      <div class="panelBox" id="boxRight">
+        <canvas id="cvRight" width="900" height="750"></canvas>
+        <div class="panelTag"><b>SECOND ROUND</b><span>after the clockwork night</span></div>
+      </div>
+    </div>
+    <div id="overlay"><div id="overlayCard"></div></div>
+  </div>
+
+  <div id="foot">
+    <div id="dots"></div>
+    <div id="message"></div>
+    <div id="keysHint">click either picture &middot; arrows + Enter &middot; H hint &middot; P pause &middot; N next house</div>
+  </div>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
