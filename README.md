@@ -1,8 +1,10 @@
 # THE CLOCKWORK GREENHOUSE: twin glasshouses grow apart overnight — blooms open, bees drift, watering cans wander between the gardener's two rounds. 30 glasshouses, 450 differences, 10 kinds of change, 3 hints a house
 
-![make.fun](https://make.fun/badge/best-spot-the-difference-game-20261216-0400.svg)
-![rank](https://make.fun/badge/best-spot-the-difference-game-20261216-0400/Kikuk00/makefun-best-spot-the-difference-game-20261216-0400/rank.svg)
-![reward](https://make.fun/badge/best-spot-the-difference-game-20261216-0400/Kikuk00/makefun-best-spot-the-difference-game-20261216-0400/reward.svg)
+[![make.fun · best-spot-the-difference-game-20261216-0400](https://make.fun/badge/best-spot-the-difference-game-20261216-0400.svg)](https://make.fun/bounty/best-spot-the-difference-game-20261216-0400)
+[![rank](https://make.fun/badge/best-spot-the-difference-game-20261216-0400/Kikuk00/makefun-best-spot-the-difference-game-20261216-0400/rank.svg)](https://make.fun/bounty/best-spot-the-difference-game-20261216-0400)
+[![reward](https://make.fun/badge/best-spot-the-difference-game-20261216-0400/Kikuk00/makefun-best-spot-the-difference-game-20261216-0400/reward.svg)](https://make.fun/bounty/best-spot-the-difference-game-20261216-0400)
+
+Bounty: https://make.fun/bounty/best-spot-the-difference-game-20261216-0400
 
 A spot-the-difference game. The gardener walks each glasshouse twice; between
 the first round and the second, the clockwork night rearranges exactly
